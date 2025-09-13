@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+  <div class="container">
+    <h2>Quick Translator</h2>
+
+    <div class="section">
+      <label>Dịch vụ dịch thuật</label>
+      <select id="service">
+        <option value="google">Google Translate (Miễn phí)</option>
+        <option value="gemini">Gemini AI</option>
+      </select>
+    </div>
+
+    <div class="section" id="apiKeySection" style="display: none;">
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="Nhập Gemini API key">
+      <div class="hint">
+        <span id="apiHint">Lấy API key tại: makersuite.google.com</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <label>Ngôn ngữ nguồn</label>
+      <select id="sourceLang">
+        <option value="auto">Tự động phát hiện</option>
+        <option value="en">Tiếng Anh</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="zh">Tiếng Trung</option>
+        <option value="ja">Tiếng Nhật</option>
+        <option value="ko">Tiếng Hàn</option>
+        <option value="fr">Tiếng Pháp</option>
+        <option value="de">Tiếng Đức</option>
+        <option value="es">Tiếng Tây Ban Nha</option>
+      </select>
+    </div>
+
+    <div class="section">
+      <label>Ngôn ngữ đích</label>
+      <select id="targetLang">
+        <option value="vi">Tiếng Việt</option>
+        <option value="en">Tiếng Anh</option>
+        <option value="zh">Tiếng Trung</option>
+        <option value="ja">Tiếng Nhật</option>
+        <option value="ko">Tiếng Hàn</option>
+        <option value="fr">Tiếng Pháp</option>
+        <option value="de">Tiếng Đức</option>
+        <option value="es">Tiếng Tây Ban Nha</option>
+      </select>
+    </div>
+
+    <div class="section">
+      <label>
+        <input type="checkbox" id="autoShow" checked>
+        Tự động hiện icon khi bôi đen văn bản
+      </label>
+    </div>
+
+    <div class="section">
+      <label>Phím tắt</label>
+      <div class="shortcuts">
+        <div class="shortcut-item">
+          <span>Dịch nhanh:</span>
+          <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span>Đóng overlay:</span>
+          <kbd>Esc</kbd>
+        </div>
+      </div>
+    </div>
+
+    <button id="saveBtn">Lưu cài đặt</button>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
