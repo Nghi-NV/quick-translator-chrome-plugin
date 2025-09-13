@@ -151,18 +151,8 @@ async function handleTranslateClick(e = null) {
   // Reset only the result area, not the original text
   resetResultArea();
 
-  // Position overlay first (before showing to prevent animation from wrong position)
-  let left = '50px';
-  let top = '50px';
-
-  if (translateIcon) {
-    const iconRect = translateIcon.getBoundingClientRect();
-    left = `${iconRect.left + window.scrollX}px`;
-    top = `${iconRect.bottom + window.scrollY + 10}px`;
-  }
-
-  translateOverlay.style.left = left;
-  translateOverlay.style.top = top;
+  // Position overlay with smart positioning to avoid viewport overflow
+  positionOverlaySmart();
 
   // Show overlay with fade effect
   translateOverlay.style.display = 'block';
@@ -311,6 +301,98 @@ function resetResultArea() {
   delete translateOverlay.dataset.translation;
 }
 
+// Smart positioning for overlay with viewport awareness
+function positionOverlaySmart() {
+  if (!translateOverlay || !translateIcon) {
+    // Fallback positioning
+    translateOverlay.style.left = '50px';
+    translateOverlay.style.top = '50px';
+    return;
+  }
+
+  const iconRect = translateIcon.getBoundingClientRect();
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
+  const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+  // Overlay dimensions (estimate if not rendered yet)
+  const overlayWidth = 350; // Approximate width based on CSS min-width + padding
+  const overlayHeight = 150; // Approximate height
+  const margin = 20;
+
+  // Try different positions in priority order
+  const positions = [
+    {
+      name: 'bottom-right',
+      x: iconRect.right + scrollX + 10,
+      y: iconRect.bottom + scrollY + 10
+    },
+    {
+      name: 'bottom-left',
+      x: iconRect.left + scrollX - overlayWidth - 10,
+      y: iconRect.bottom + scrollY + 10
+    },
+    {
+      name: 'top-right',
+      x: iconRect.right + scrollX + 10,
+      y: iconRect.top + scrollY - overlayHeight - 10
+    },
+    {
+      name: 'top-left',
+      x: iconRect.left + scrollX - overlayWidth - 10,
+      y: iconRect.top + scrollY - overlayHeight - 10
+    },
+    {
+      name: 'bottom-center',
+      x: iconRect.left + scrollX + (iconRect.width - overlayWidth) / 2,
+      y: iconRect.bottom + scrollY + 10
+    }
+  ];
+
+  // Find the best position that fits in viewport
+  let bestPosition = null;
+
+  for (const pos of positions) {
+    const fitsHorizontally = pos.x >= scrollX + margin &&
+      pos.x + overlayWidth <= scrollX + viewportWidth - margin;
+    const fitsVertically = pos.y >= scrollY + margin &&
+      pos.y + overlayHeight <= scrollY + viewportHeight - margin;
+
+    if (fitsHorizontally && fitsVertically) {
+      bestPosition = pos;
+      break;
+    }
+  }
+
+  // If no perfect fit, constrain to viewport
+  if (!bestPosition) {
+    let x = iconRect.right + scrollX + 10;
+    let y = iconRect.bottom + scrollY + 10;
+
+    // Constrain horizontally
+    if (x + overlayWidth > scrollX + viewportWidth - margin) {
+      x = scrollX + viewportWidth - overlayWidth - margin;
+    }
+    if (x < scrollX + margin) {
+      x = scrollX + margin;
+    }
+
+    // Constrain vertically  
+    if (y + overlayHeight > scrollY + viewportHeight - margin) {
+      y = iconRect.top + scrollY - overlayHeight - 10;
+      if (y < scrollY + margin) {
+        y = scrollY + margin;
+      }
+    }
+
+    bestPosition = { name: 'constrained', x, y };
+  }
+
+  translateOverlay.style.left = `${Math.round(bestPosition.x)}px`;
+  translateOverlay.style.top = `${Math.round(bestPosition.y)}px`;
+}
+
 // Smart positioning for overlay
 function positionOverlay() {
   if (!translateOverlay) return;
@@ -443,12 +525,8 @@ function setupResizeRepositioning() {
   // Create new handler for resize only
   repositionHandler = () => {
     if (translateOverlay && translateOverlay.style.display === 'block') {
-      // Simple repositioning on resize only
-      if (translateIcon) {
-        const iconRect = translateIcon.getBoundingClientRect();
-        translateOverlay.style.left = `${iconRect.left + window.scrollX}px`;
-        translateOverlay.style.top = `${iconRect.bottom + window.scrollY + 10}px`;
-      }
+      // Use smart repositioning on resize
+      positionOverlaySmart();
     }
   };
 
